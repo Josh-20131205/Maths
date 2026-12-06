@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>数学计算</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0 !important; padding: 0 !important; border: 0; overflow: hidden; -ms-user-select: none; user-select: none; background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%); font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; color: #333; }
+  .container { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
+  .card { background: rgba(255,255,255,0.95); border-radius: 30px; padding: 40px 60px; box-shadow: 0 12px 25px rgba(0,0,0,0.2); text-align: center; max-width: 90%; max-height: 90%; overflow: auto; box-sizing: border-box; position: relative; }
+  .menu-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 25px; margin: 30px 0; }
+  .big-btn { font-size: 28px; padding: 20px 60px; min-width: 320px; border: none; border-radius: 50px; background: #ff6f61; color: white; cursor: pointer; box-shadow: 0 6px 0 #c94f43; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; transition: transform 0.1s; white-space: nowrap; }
+  .big-btn:hover { transform: translateY(-3px); }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c94f43; }
+  .green { background: #6bcb77; box-shadow: 0 6px 0 #4a9e55; }
+  .blue { background: #4d96ff; box-shadow: 0 6px 0 #2f6bbf; }
+  .small-btn { font-size: 16px; padding: 8px 18px; margin: 5px; border: none; border-radius: 25px; background: #ffb84d; color: #333; cursor: pointer; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; }
+  .small-btn:hover { background: #ffa726; }
+  .submit-btn { background: #6bcb77; color: white; font-size: 20px; padding: 10px 30px; box-shadow: 0 4px 0 #4a9e55; }
+  .submit-btn:hover { background: #5cb868; }
+  .submit-btn:disabled { background: #999; box-shadow: 0 4px 0 #666; cursor: not-allowed; }
+  .section-btn { display: block; width: 100%; text-align: left; background: #ffe0b3; border: 2px solid #ff8c42; border-radius: 15px; padding: 12px 20px; font-size: 20px; font-weight: bold; cursor: pointer; margin: 5px 0; }
+  .section-content { display: none; padding: 10px 20px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 10px; }
+  #quizNav { max-width: 100%; overflow-x: auto; white-space: nowrap; padding: 5px 0; margin-bottom: 10px; }
+  .num-btn { display: inline-block; width: 40px; height: 40px; line-height: 40px; margin: 3px; border-radius: 50%; background: #fff; border: 2px solid #ff8c42; cursor: pointer; text-align: center; font-weight: bold; font-size: 16px; }
+  .num-btn.current { background: #ff8c42; color: white; }
+  #calcTitle { font-size: 32px; font-weight: bold; margin-bottom: 10px; }
+  #questionText { font-size: 90px; font-weight: bold; margin: 20px 0; line-height: 1.2; }
+  input[type=number], input[type=password], input[type=text] { font-size: 28px; padding: 10px 20px; border-radius: 15px; border: 2px solid #ff8c42; outline: none; font-family: 'Comic Sans MS', 'Segoe UI', sans-serif; text-align: center; width: 250px; }
+  table { border-collapse: collapse; width: 100%; background: white; border-radius: 10px; overflow: hidden; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: center; font-size: 14px; }
+  th { background: #ffcc00; }
+  .hidden { display: none !important; }
+  @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(-1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+  .shake-effect { animation: shake 0.4s; }
+  @keyframes popOut { 0% { transform: scale(0.5); opacity: 0; } 50% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .combo-text { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); font-size: 50px; font-weight: bold; color: #ff4757; text-shadow: 2px 2px 0px #fff; animation: popOut 0.4s ease-out forwards; pointer-events: none; z-index: 100; }
+  @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100px) scale(1.5); opacity: 0; } }
+  .float-star { position: absolute; font-size: 40px; color: #ffcc00; pointer-events: none; animation: floatUp 0.8s ease-out forwards; z-index: 100; }
+</style>
+</head>
+<body>
+
+<div class="container" id="homeView">
+  <div class="card">
+    <h1 style="font-size:50px; color:#ff6f61; margin:0 0 20px 0;">🎈 数学计算 🎈</h1>
+    <div class="menu-row">
+      <button class="big-btn green" onclick="showCalc()">📘 计算能手</button>
+      <button class="big-btn blue" onclick="showWrongBook()">📕 错题本</button>
+      <button class="big-btn" onclick="showParent()">🔐 家长设置</button>
+    </div>
+  </div>
+</div>
+
+<div class="container hidden" id="calcView">
+  <div class="card" style="width:80%;">
+    <h2>📘 计算能手</h2>
+    <div id="countSelect">
+      <p style="font-size:22px;">请选择题量：</p>
+      <div id="countButtons"></div>
+      <br><button class="small-btn" onclick="goHome()">返回主页</button>
+    </div>
+    <div id="quizArea" class="hidden">
+      <div id="quizNav"></div>
+      <div id="calcTitle"></div>
+      <div id="questionText"></div>
+      <input type="text" id="userAnswer" placeholder="输入答案，按回车" onkeypress="return isNumberKey(event)" onkeydown="handleEnter(event)" oninput="validateNumberInput(this)">
+      <br><br>
+      <button class="small-btn" id="nextBtn" onclick="nextQuestion()">确认 (下一题)</button>
+      <button class="small-btn submit-btn hidden" id="submitBtn" onclick="submitQuiz()">📝 交卷批改</button>
+      <button class="small-btn" onclick="goHome()">退出练习</button>
+    </div>
+  </div>
+</div>
+
+<div class="container hidden" id="resultView">
+  <div class="card" style="width:80%;">
+    <h2>📊 批改结果</h2>
+    <div id="resultSummary"></div><div id="wrongDetails"></div>
+    <br><button class="small-btn" onclick="goHome()">返回主页</button>
+  </div>
+</div>
+
+<div class="container hidden" id="wrongBookView">
+  <div class="card" style="width:85%;">
+    <h2>📕 错题本</h2>
+    <div id="wrongList"></div>
+    <br><button class="small-btn" onclick="goHome()">返回主页</button>
+  </div>
+</div>
+
+<div class="container hidden" id="parentView">
+  <div class="card" style="width:85%;">
+    <h2>🔐 家长设置</h2>
+    <div id="pwdCheckDiv">
+      <p style="font-size:20px;">请输入家长密码：</p>
+      <input type="password" id="parentPwdInput" onkeypress="if(event.keyCode===13) verifyParentPwd()">
+      <button class="small-btn" onclick="verifyParentPwd()">验证</button>
+      <button class="small-btn" onclick="goHome()">返回主页</button>
+      <p id="pwdError" style="color:red;"></p>
+    </div>
+    <div id="parentContentDiv" class="hidden">
+      <div style="text-align:left;">
+        <button class="section-btn" onclick="toggleSection('passwordSection')">🔑 修改密码</button>
+        <div id="passwordSection" class="section-content">
+          旧密码：<input type="password" id="oldPwd"><br><br>新密码：<input type="password" id="newPwd1"><br><br>确认新密码：<input type="password" id="newPwd2">
+          <button class="small-btn" onclick="changePassword()">修改密码</button>
+        </div>
+        <button class="section-btn" onclick="toggleSection('gradeSection')">📐 年级设定</button>
+        <div id="gradeSection" class="section-content">
+          最小数字：<input type="number" id="minNum" style="width:100px; font-size:16px;">
+          最大数字：<input type="number" id="maxNum" style="width:100px; font-size:16px;"><br><br>
+          运算符：<input type="checkbox" id="opAdd" checked> 加法(+) <input type="checkbox" id="opSub" checked> 减法(-) <input type="checkbox" id="opMul"> 乘法(×) <input type="checkbox" id="opDiv"> 除法(÷)<br><br>
+          <input type="checkbox" id="allowNegative"> 允许负数<br><input type="checkbox" id="allowIntegerDiv" checked> 除法整除<br><input type="checkbox" id="allowBrackets"> 混合运算(括号)<br>
+          <input type="checkbox" id="enableResultRange" onchange="toggleResultRangeInputs()"> 结果限制：<input type="number" id="resultMin" style="width:60px; font-size:16px;" disabled>~<input type="number" id="resultMax" style="width:60px; font-size:16px;" disabled>
+          <br><br><button class="small-btn" onclick="saveGradeSettings()">保存设定</button>
+        </div>
+        <button class="section-btn" onclick="toggleSection('updateSection')">🔄 自动更新</button>
+        <div id="updateSection" class="section-content">
+          <label style="font-size:18px;"><input type="checkbox" id="autoUpdateCheck" checked> 启动时自动检查更新</label>
+          <br><br>
+          <button class="small-btn" onclick="saveUpdateSettings()">保存设置</button>
+          <button class="small-btn" onclick="manualCheckUpdate()">立即检查更新</button>
+          <p id="updateStatus" style="font-size:14px; color:#555;"></p>
+        </div>
+        <button class="section-btn" onclick="toggleSection('recordsSection')">📊 做题情况</button>
+        <div id="recordsSection" class="section-content"><div id="recordTable"></div></div>
+        <button class="section-btn" onclick="toggleSection('wrongManageSection')">📕 错题管理</button>
+        <div id="wrongManageSection" class="section-content">
+          <div id="parentWrongList"></div><br><button class="small-btn" onclick="clearAllWrongFromParent()">清空错题本</button>
+        </div>
+        <hr><button class="small-btn" onclick="exitProgram()" style="background:#ff4757; color:white;">退出程序</button>
+        <button class="small-btn" onclick="goHome()">返回主页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script language="javascript">
+var dataFilePath = "";
+if (window.external && window.external.GetDataPath) {
+  try { dataFilePath = window.external.GetDataPath(); } catch(e) {}
+}
+var appData = loadData();
+var currentQuestions = [];
+var currentIndex = 0;
+var calcStartTime;
+var currentCombo = 0;
+var audioCtx = null;
+var lastUpdateInfo = null;
+var updateCheckSilent = true;
+
+function loadData() {
+  var defaultData = { password: "123456", grade: { min: 1, max: 20, operators: ["+", "-"], allowNegative: false, allowIntegerDiv: true, allowBrackets: false, enableResultRange: false, resultMin: 0, resultMax: 100 }, wrongBook: [], records: [], progress: null, autoUpdate: true };
+  try {
+    var content = "";
+    if (window.external && window.external.ReadData && dataFilePath) content = window.external.ReadData(dataFilePath);
+    if (content && content.length > 0) {
+      var parsed = JSON.parse(content);
+      if (!parsed.password) parsed.password = defaultData.password;
+      if (!parsed.grade) parsed.grade = defaultData.grade;
+      if (!parsed.wrongBook) parsed.wrongBook = [];
+      if (!parsed.records) parsed.records = [];
+      if (!parsed.progress) parsed.progress = null;
+      if (typeof parsed.autoUpdate !== "boolean") parsed.autoUpdate = true;
+      return parsed;
+    }
+  } catch(e) {}
+  return defaultData;
+}
+function saveData() {
+  if (appData.wrongBook.length > 300) appData.wrongBook.splice(0, appData.wrongBook.length - 300);
+  if (appData.records.length > 50) appData.records.splice(0, appData.records.length - 50);
+  if (window.external && window.external.WriteData && dataFilePath) {
+    try { window.external.WriteData(dataFilePath, JSON.stringify(appData)); } catch(e) {}
+  }
+}
+function exitProgram() { if (confirm("确定要退出数学计算程序吗？")) { if (window.external && window.external.ExitApp) window.external.ExitApp(); } }
+function showView(id) { var views = ["homeView", "calcView", "wrongBookView", "parentView", "resultView"]; for (var i=0; i<views.length; i++) document.getElementById(views[i]).className = "container hidden"; document.getElementById(id).className = "container"; }
+function goHome() { showView("homeView"); }
+function toggleSection(id) { var el = document.getElementById(id); el.style.display = (el.style.display === "block") ? "none" : "block"; }
+function isNumberKey(evt) { var c = (evt.which) ? evt.which : evt.keyCode; return (c === 46 || c === 45 || (c >= 48 && c <= 57) || c === 8 || c === 37 || c === 39 || c === 13); }
+function validateNumberInput(input) { input.value = input.value.replace(/[^0-9.\-]/g, ''); }
+function getMaxCombos() { var min = parseInt(appData.grade.min, 10), max = parseInt(appData.grade.max, 10); return appData.grade.allowBrackets ? 10000 : Math.max(0, max - min + 1) * Math.max(0, max - min + 1) * appData.grade.operators.length; }
+
+function getAudioCtx() {
+  if (audioCtx) return audioCtx;
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  try {
+    audioCtx = new Ctx();
+    if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+  } catch(e) { audioCtx = null; }
+  return audioCtx;
+}
+function playTone(freq, type, duration, vol) {
+  var ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+function playCorrect(combo) { var baseFreq = 800; if (combo >= 10) baseFreq = 1200; else if (combo >= 5) baseFreq = 1000; playTone(baseFreq, 'sine', 0.1, 0.3); setTimeout(function(){ playTone(baseFreq*1.5, 'sine', 0.15, 0.2); }, 80); }
+function playWrong() { playTone(200, 'sawtooth', 0.3, 0.2); }
+
+function getAppVersion() {
+  if (window.external && window.external.GetVersion) {
+    try { var v = window.external.GetVersion(); if (v) return v; } catch(e) {}
+  }
+  return "1.0.2";
+}
+function compareVersion(a, b) {
+  var x = String(a).replace(/^v/i, "").split(".");
+  var y = String(b).replace(/^v/i, "").split(".");
+  var n = Math.max(x.length, y.length);
+  for (var i=0; i<n; i++) {
+    var p = parseInt(x[i], 10) || 0;
+    var q = parseInt(y[i], 10) || 0;
+    if (p > q) return 1;
+    if (p < q) return -1;
+  }
+  return 0;
+}
+function checkUpdate(silent) {
+  updateCheckSilent = silent;
+  if (!window.external || !window.external.CheckUpdateAsync) {
+    if (!silent) alert("当前环境不支持自动更新。");
+    return;
+  }
+  try { window.external.CheckUpdateAsync(); }
+  catch(e) { if (!silent) alert("检查更新失败：" + e.message); }
+}
+function manualCheckUpdate() { checkUpdate(false); }
+function onUpdateChecked(jsonText) {
+  var info = null;
+  try { info = JSON.parse(jsonText); } catch(e) {}
+  var status = document.getElementById("updateStatus");
+  if (!info || !info.ok) {
+    lastUpdateInfo = null;
+    if (status) status.innerHTML = "检查失败，请检查网络后重试。";
+    if (!updateCheckSilent) alert("检查更新失败，请检查网络后重试。");
+    return;
+  }
+  lastUpdateInfo = info;
+  var cur = getAppVersion();
+  var hasNew = compareVersion(info.version, cur) > 0;
+  if (status) status.innerHTML = "当前版本：" + cur + "　最新版：" + info.version + (hasNew ? "（发现新版本）" : "（已是最新）");
+  if (hasNew) {
+    var msg = "发现新版本 " + info.version + "，是否现在下载并安装？\n\n更新内容：\n" + (info.notes || "性能优化与问题修复");
+    if (confirm(msg)) {
+      if (window.external && window.external.DownloadAndInstall) window.external.DownloadAndInstall(info.url);
+      else alert("请前往 GitHub Releases 页面手动下载。");
+    }
+  } else if (!updateCheckSilent) {
+    alert("当前已是最新版本：" + cur);
+  }
+}
+function onUpdateInstallFailed(msg) {
+  alert("下载更新失败：" + msg + "\n\n请前往 GitHub Releases 页面手动下载。");
+}
+
+function showCalc() {
+  showView("calcView");
+  if (appData.progress && appData.progress.questions && appData.progress.questions.length > 0) {
+    var resume = confirm("检测到上次有未完成的练习（第 " + (appData.progress.currentIndex + 1) + " 题 / 共 " + appData.progress.questions.length + " 题），是否继续上次的练习？\n\n点击【确定】继续做题，点击【取消】重新开始。");
+    if (resume) {
+      currentQuestions = appData.progress.questions;
+      currentIndex = appData.progress.currentIndex;
+      calcStartTime = new Date(appData.progress.startTime);
+      if (isNaN(calcStartTime.getTime())) calcStartTime = new Date();
+      currentCombo = appData.progress.combo || 0;
+      document.getElementById("countSelect").className = "hidden";
+      document.getElementById("quizArea").className = "";
+      buildQuizNav();
+      renderQuiz();
+      return;
+    }
+    appData.progress = null;
+    saveData();
+  }
+  document.getElementById("countSelect").className = "";
+  document.getElementById("quizArea").className = "hidden";
+  var maxCombos = getMaxCombos();
+  var counts = [10,20,30,40,50,60,70,80,90,100,150,200];
+  var html = "";
+  for (var i=0; i<counts.length; i++) html += '<button class="small-btn" onclick="selectCount(' + counts[i] + ', ' + maxCombos + ')">' + counts[i] + '</button> ';
+  document.getElementById("countButtons").innerHTML = html;
+}
+function selectCount(count, maxCombos) { if (count > maxCombos) { alert("最多生成 " + maxCombos + " 道，请调整设定。"); return; } startQuiz(count); }
+function startQuiz(count) {
+  generateQuestions(count);
+  if (currentQuestions.length === 0) {
+    document.getElementById("countSelect").className = "";
+    document.getElementById("quizArea").className = "hidden";
+    return;
+  }
+  currentIndex = 0;
+  calcStartTime = new Date();
+  currentCombo = 0;
+  document.getElementById("countSelect").className = "hidden";
+  document.getElementById("quizArea").className = "";
+  buildQuizNav();
+  renderQuiz();
+}
+function inResultRange(val) { if (!appData.grade.enableResultRange) return true; return val >= parseInt(appData.grade.resultMin, 10) && val <= parseInt(appData.grade.resultMax, 10); }
+function calcSingle(a, op, b) { if (op === "+") return a + b; if (op === "-") return a - b; if (op === "*") return a * b; if (op === "/") return a / b; return a + b; }
+function generateQuestions(count) {
+  var min = parseInt(appData.grade.min, 10), max = parseInt(appData.grade.max, 10), ops = appData.grade.operators, questions = [], used = {}, attempts = 0, maxAttempts = count * 200;
+  while (questions.length < count && attempts < maxAttempts) {
+    attempts++;
+    if (!appData.grade.allowBrackets) {
+      var a = Math.floor(Math.random() * (max - min + 1)) + min, b = Math.floor(Math.random() * (max - min + 1)) + min, op = ops[Math.floor(Math.random() * ops.length)];
+      if (op === "/" && (b === 0 || (appData.grade.allowIntegerDiv && a % b !== 0))) continue;
+      if (op === "-" && !appData.grade.allowNegative && a < b) { var t = a; a = b; b = t; }
+      var answer = calcSingle(a, op, b);
+      if (!inResultRange(answer) || used[a + "|" + op + "|" + b]) continue;
+      used[a + "|" + op + "|" + b] = true;
+      questions.push({ a: a, b: b, op: op, answer: answer, display: a + " " + formatOp(op) + " " + b + " = ?", userAnswer: null });
+    } else {
+      var a2 = Math.floor(Math.random() * (max - min + 1)) + min, b2 = Math.floor(Math.random() * (max - min + 1)) + min, c2 = Math.floor(Math.random() * (max - min + 1)) + min;
+      var op1 = ops[Math.floor(Math.random() * ops.length)], op2 = ops[Math.floor(Math.random() * ops.length)], leftParen = Math.random() < 0.5;
+      if ((op1 === "/" && b2 === 0) || (op2 === "/" && c2 === 0)) continue;
+      var finalAnswer, display;
+      if (leftParen) {
+        var mid = calcSingle(a2, op1, b2);
+        if (!appData.grade.allowNegative && mid < 0) continue;
+        finalAnswer = calcSingle(mid, op2, c2);
+        display = "(" + a2 + " " + formatOp(op1) + " " + b2 + ") " + formatOp(op2) + " " + c2 + " = ?";
+      } else {
+        var mid2 = calcSingle(b2, op2, c2);
+        if (!appData.grade.allowNegative && mid2 < 0) continue;
+        finalAnswer = calcSingle(a2, op1, mid2);
+        display = a2 + " " + formatOp(op1) + " (" + b2 + " " + formatOp(op2) + " " + c2 + ") = ?";
+      }
+      if (!inResultRange(finalAnswer) || used[display]) continue;
+      used[display] = true;
+      questions.push({ answer: finalAnswer, display: display, userAnswer: null });
+    }
+  }
+  currentQuestions = questions;
+  if (questions.length < count && questions.length > 0) {
+    alert("提示：由于当前设定的数字范围和运算规则限制，最多只能生成 " + questions.length + " 道不重复的题。");
+  }
+}
+function formatOp(op) { return op === "*" ? "×" : (op === "/" ? "÷" : op); }
+
+function saveProgress() {
+  appData.progress = {
+    questions: currentQuestions,
+    currentIndex: currentIndex,
+    startTime: calcStartTime.getTime(),
+    combo: currentCombo
+  };
+  saveData();
+}
+function buildQuizNav() {
+  var navHtml = "";
+  for (var i=0; i<currentQuestions.length; i++) navHtml += '<span class="num-btn" onclick="jumpTo(' + i + ')">' + (i+1) + '</span>';
+  document.getElementById("quizNav").innerHTML = navHtml;
+}
+function updateQuizNav() {
+  var spans = document.getElementById("quizNav").getElementsByTagName("span");
+  for (var i=0; i<spans.length; i++) spans[i].className = (i === currentIndex) ? "num-btn current" : "num-btn";
+}
+function renderQuiz() {
+  updateQuizNav();
+  document.getElementById("calcTitle").innerHTML = "第 " + (currentIndex+1) + " 题 / 共 " + currentQuestions.length + " 题";
+  var qText = document.getElementById("questionText");
+  qText.innerHTML = currentQuestions[currentIndex].display;
+  var input = document.getElementById("userAnswer");
+  input.value = (currentQuestions[currentIndex].userAnswer !== null) ? currentQuestions[currentIndex].userAnswer : "";
+  setTimeout(function() { try { input.focus(); } catch(e) {} }, 30);
+  var isLast = (currentIndex === currentQuestions.length - 1);
+  var nextB = document.getElementById("nextBtn");
+  var subB = document.getElementById("submitBtn");
+  if (isLast) {
+    nextB.className = "small-btn hidden";
+    subB.className = "small-btn submit-btn";
+    subB.disabled = false;
+    subB.innerText = "📝 交卷批改";
+  } else {
+    nextB.className = "small-btn";
+    subB.className = "small-btn hidden";
+  }
+}
+function readAnswer() {
+  var raw = document.getElementById("userAnswer").value;
+  if (raw === "") return null;
+  var val = parseFloat(raw);
+  return isNaN(val) ? null : val;
+}
+function jumpTo(index) {
+  currentQuestions[currentIndex].userAnswer = readAnswer();
+  currentIndex = index;
+  renderQuiz();
+  saveProgress();
+}
+function handleEnter(event) {
+  if (event.keyCode === 13) {
+    if (event.preventDefault) event.preventDefault();
+    event.returnValue = false;
+    if (currentIndex === currentQuestions.length - 1) submitQuiz();
+    else nextQuestion();
+  }
+}
+function nextQuestion() {
+  var val = readAnswer();
+  if (val === null) return;
+  var q = currentQuestions[currentIndex];
+  q.userAnswer = val;
+  if (Math.abs(val - q.answer) < 0.0001) {
+    currentCombo++;
+    playCorrect(currentCombo);
+    showFloatStar("+1");
+    if (currentCombo >= 3) showComboText("Combo x" + currentCombo + "! 🔥");
+  } else {
+    currentCombo = 0;
+    playWrong();
+    addShakeEffect();
+  }
+  if (currentIndex < currentQuestions.length - 1) {
+    currentIndex++;
+    renderQuiz();
+    saveProgress();
+  }
+}
+function addShakeEffect() {
+  document.body.className += " shake-effect";
+  setTimeout(function(){ document.body.className = document.body.className.replace(" shake-effect", ""); }, 400);
+}
+function showFloatStar(text) {
+  var star = document.createElement("div");
+  star.className = "float-star";
+  star.innerText = text;
+  star.style.left = (window.innerWidth / 2 + Math.random() * 100 - 50) + "px";
+  star.style.top = "50%";
+  document.body.appendChild(star);
+  setTimeout(function(){ if (star.parentNode) star.parentNode.removeChild(star); }, 800);
+}
+function showComboText(text) {
+  var nodes = document.body.childNodes;
+  for (var i = nodes.length - 1; i >= 0; i--) {
+    if (nodes[i].className === 'combo-text') document.body.removeChild(nodes[i]);
+  }
+  var combo = document.createElement("div");
+  combo.className = "combo-text";
+  combo.innerText = text;
+  document.body.appendChild(combo);
+  setTimeout(function(){ if (combo.parentNode) combo.parentNode.removeChild(combo); }, 1000);
+}
+
+function submitQuiz() {
+  var btn = document.getElementById("submitBtn");
+  if (btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.innerText = "正在批改...";
+  }
+  try {
+    var val = readAnswer();
+    if (val !== null) currentQuestions[currentIndex].userAnswer = val;
+    var correctCount = 0, wrongQuestions = [];
+    for (var i=0; i<currentQuestions.length; i++) {
+      var q = currentQuestions[i];
+      if (q.userAnswer !== null && !isNaN(q.userAnswer) && Math.abs(q.userAnswer - q.answer) < 0.0001) correctCount++;
+      else wrongQuestions.push(q);
+    }
+    for (var j=0; j<wrongQuestions.length; j++) {
+      var w = wrongQuestions[j];
+      appData.wrongBook.push({ id: new Date().getTime() + j, question: w.display, userAnswer: w.userAnswer, correctAnswer: w.answer, status: "未订正", time: new Date().toLocaleString() });
+    }
+    var endTime = new Date();
+    var duration = Math.round((endTime - calcStartTime) / 1000);
+    if (duration < 0) duration = 0;
+    appData.records.push({ time: endTime.toLocaleString(), total: currentQuestions.length, correct: correctCount, wrong: wrongQuestions.length, duration: duration, grade: JSON.stringify(appData.grade) });
+    appData.progress = null;
+    saveData();
+    showResult(correctCount, wrongQuestions, duration);
+  } catch (e) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerText = "📝 交卷批改";
+    }
+    alert("交卷时发生了一点小问题：\n" + e.message);
+  }
+}
+function showResult(correctCount, wrongQuestions, duration) {
+  showView("resultView");
+  document.getElementById("resultSummary").innerHTML = "<p style='font-size:24px;'>总题数：" + currentQuestions.length + " | 正确：" + correctCount + " | 错误：" + wrongQuestions.length + " | 用时：" + duration + " 秒</p>";
+  var detailsHtml = "";
+  if (wrongQuestions.length > 0) {
+    detailsHtml = "<h3>错题列表</h3><table><tr><th>题目</th><th>你的答案</th><th>正确答案</th></tr>";
+    for (var i=0; i<wrongQuestions.length; i++) detailsHtml += "<tr><td>" + wrongQuestions[i].display + "</td><td>" + (wrongQuestions[i].userAnswer !== null ? wrongQuestions[i].userAnswer : "未答") + "</td><td>" + wrongQuestions[i].answer + "</td></tr>";
+    detailsHtml += "</table>";
+  } else detailsHtml = "<p style='font-size:22px; color:green;'>全部正确，太棒了！🎉</p>";
+  document.getElementById("wrongDetails").innerHTML = detailsHtml;
+}
+
+function showWrongBook() { showView("wrongBookView"); renderWrongBook(); }
+function renderWrongBook() {
+  var list = appData.wrongBook, html = "";
+  if (list.length === 0) html = "<p style='font-size:20px;'>错题本是空的！🎉</p>";
+  else {
+    html = "<table><tr><th>题目</th><th>你的答案</th><th>正确答案</th><th>状态</th><th>操作</th></tr>";
+    for (var i=0; i<list.length; i++) html += "<tr><td>" + list[i].question + "</td><td>" + (list[i].userAnswer!==null?list[i].userAnswer:"-") + "</td><td>" + list[i].correctAnswer + "</td><td>" + list[i].status + "</td><td><button class='small-btn' onclick='correctWrong(" + i + ")'>订正</button></td></tr>";
+    html += "</table>";
+  }
+  document.getElementById("wrongList").innerHTML = html;
+}
+function correctWrong(index) {
+  var item = appData.wrongBook[index], answer = prompt("请输入订正答案：", "");
+  if (answer === null) return;
+  if (parseFloat(answer) === item.correctAnswer) {
+    item.status = "已订正";
+    saveData();
+    renderWrongBook();
+    alert("订正正确！");
+  } else alert("答案错误，再想想哦！");
+}
+function showParent() {
+  showView("parentView");
+  document.getElementById("pwdCheckDiv").className = "";
+  document.getElementById("parentContentDiv").className = "hidden";
+  document.getElementById("parentPwdInput").value = "";
+  document.getElementById("pwdError").innerHTML = "";
+  setTimeout(function(){ try { document.getElementById("parentPwdInput").focus(); } catch(e){} }, 30);
+}
+function verifyParentPwd() {
+  if (document.getElementById("parentPwdInput").value === appData.password) {
+    document.getElementById("pwdCheckDiv").className = "hidden";
+    document.getElementById("parentContentDiv").className = "";
+    loadParentUI();
+  } else {
+    document.getElementById("pwdError").innerHTML = "密码错误！";
+    document.getElementById("parentPwdInput").value = "";
+  }
+}
+function loadParentUI() {
+  document.getElementById("minNum").value = appData.grade.min;
+  document.getElementById("maxNum").value = appData.grade.max;
+  document.getElementById("opAdd").checked = appData.grade.operators.indexOf("+") >= 0;
+  document.getElementById("opSub").checked = appData.grade.operators.indexOf("-") >= 0;
+  document.getElementById("opMul").checked = appData.grade.operators.indexOf("*") >= 0;
+  document.getElementById("opDiv").checked = appData.grade.operators.indexOf("/") >= 0;
+  document.getElementById("allowNegative").checked = appData.grade.allowNegative;
+  document.getElementById("allowIntegerDiv").checked = appData.grade.allowIntegerDiv;
+  document.getElementById("allowBrackets").checked = appData.grade.allowBrackets;
+  document.getElementById("enableResultRange").checked = appData.grade.enableResultRange;
+  document.getElementById("resultMin").value = appData.grade.resultMin;
+  document.getElementById("resultMax").value = appData.grade.resultMax;
+  document.getElementById("autoUpdateCheck").checked = appData.autoUpdate !== false;
+  document.getElementById("updateStatus").innerHTML = "当前版本：" + getAppVersion();
+  toggleResultRangeInputs();
+  renderRecords();
+  renderParentWrongList();
+}
+function toggleResultRangeInputs() {
+  var e = document.getElementById("enableResultRange").checked;
+  document.getElementById("resultMin").disabled = !e;
+  document.getElementById("resultMax").disabled = !e;
+}
+function changePassword() {
+  var oldPwd = document.getElementById("oldPwd").value, n1 = document.getElementById("newPwd1").value, n2 = document.getElementById("newPwd2").value;
+  if (oldPwd !== appData.password) { alert("旧密码错误！"); return; }
+  if (n1.length !== 6) { alert("新密码必须为6位！"); return; }
+  if (n1 !== n2) { alert("两次输入不一致！"); return; }
+  appData.password = n1;
+  saveData();
+  alert("密码修改成功！");
+  document.getElementById("oldPwd").value = "";
+  document.getElementById("newPwd1").value = "";
+  document.getElementById("newPwd2").value = "";
+}
+function saveUpdateSettings() {
+  appData.autoUpdate = document.getElementById("autoUpdateCheck").checked;
+  saveData();
+  alert(appData.autoUpdate ? "已开启启动时自动检查更新。" : "已关闭自动更新，需要时可手动检查。");
+}
+function saveGradeSettings() {
+  var min = parseInt(document.getElementById("minNum").value, 10), max = parseInt(document.getElementById("maxNum").value, 10);
+  if (isNaN(min) || isNaN(max) || min > max) { alert("数字范围错误！"); return; }
+  var ops = [];
+  if (document.getElementById("opAdd").checked) ops.push("+");
+  if (document.getElementById("opSub").checked) ops.push("-");
+  if (document.getElementById("opMul").checked) ops.push("*");
+  if (document.getElementById("opDiv").checked) ops.push("/");
+  if (ops.length === 0) { alert("至少选一种运算符！"); return; }
+  var rmin = parseInt(document.getElementById("resultMin").value, 10);
+  var rmax = parseInt(document.getElementById("resultMax").value, 10);
+  if (isNaN(rmin)) rmin = 0;
+  if (isNaN(rmax)) rmax = 100;
+  if (rmin > rmax) { alert("结果范围错误！"); return; }
+  appData.grade = { min: min, max: max, operators: ops, allowNegative: document.getElementById("allowNegative").checked, allowIntegerDiv: document.getElementById("allowIntegerDiv").checked, allowBrackets: document.getElementById("allowBrackets").checked, enableResultRange: document.getElementById("enableResultRange").checked, resultMin: rmin, resultMax: rmax };
+  saveData();
+  alert("设定已保存！");
+  loadParentUI();
+}
+function renderRecords() {
+  var r = appData.records, html = "";
+  if (r.length === 0) html = "<p>暂无记录。</p>";
+  else {
+    html = "<table><tr><th>时间</th><th>题数</th><th>正确</th><th>错误</th><th>用时</th></tr>";
+    for (var i=r.length-1; i>=0; i--) html += "<tr><td>" + r[i].time + "</td><td>" + r[i].total + "</td><td>" + r[i].correct + "</td><td>" + r[i].wrong + "</td><td>" + r[i].duration + "秒</td></tr>";
+    html += "</table>";
+  }
+  document.getElementById("recordTable").innerHTML = html;
+}
+function renderParentWrongList() {
+  var l = appData.wrongBook, html = "";
+  if (l.length === 0) html = "<p>暂无错题。</p>";
+  else {
+    html = "<table><tr><th>题目</th><th>正确答案</th><th>操作</th></tr>";
+    for (var i=0; i<l.length; i++) html += "<tr><td>" + l[i].question + "</td><td>" + l[i].correctAnswer + "</td><td><button class='small-btn' onclick='deleteWrongFromParent(" + i + ")'>删除</button></td></tr>";
+    html += "</table>";
+  }
+  document.getElementById("parentWrongList").innerHTML = html;
+}
+function deleteWrongFromParent(i) { if (confirm("确定删除？")) { appData.wrongBook.splice(i,1); saveData(); renderParentWrongList(); } }
+function clearAllWrongFromParent() { if (confirm("确定清空？")) { appData.wrongBook = []; saveData(); renderParentWrongList(); } }
+
+if (appData.autoUpdate !== false) setTimeout(function(){ checkUpdate(true); }, 1200);
+</script>
+</body>
+</html>

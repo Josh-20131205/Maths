@@ -1,0 +1,5 @@
+{
+  "version": "1.0.2",
+  "url": "https://raw.githubusercontent.com/Josh-20131205/Maths/main/dist/Setup.exe",
+  "notes": "新增自动更新（家长设置中可关闭）；修复数据保存与题量边界问题；优化音频与界面资源占用。"
+}
